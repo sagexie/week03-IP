@@ -1,0 +1,46 @@
+// The database design for Campus Events.
+// After changing this file run: npx prisma migrate dev --name <what-changed>
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Category {
+  talk
+  workshop
+  social
+  sport
+}
+
+model Event {
+  id          Int       @id @default(autoincrement())
+  title       String    @db.VarChar(100)
+  category    Category
+  startsAt    DateTime
+  location    String    @db.VarChar(100)
+  capacity    Int
+  booked      Int       @default(0)
+  description String    @default("") @db.VarChar(500)
+  createdAt   DateTime  @default(now())
+  bookings    Booking[]
+
+  @@index([startsAt])
+}
+
+// One row per booking. eventId is the foreign key: the "many" side of Event 1-N Booking.
+model Booking {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(100)
+  email     String
+  seats     Int
+  createdAt DateTime @default(now())
+  eventId   Int
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId])
+}
